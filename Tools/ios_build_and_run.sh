@@ -14,8 +14,9 @@
 # run anything on it. The first time, doing that setup through Xcode's own UI is the sure path.
 set -u
 P=${0:A:h:h}
-# Another Unity 6000.6 install: UNITY=/path/to/Unity.app/Contents/MacOS/Unity zsh Tools/...
-U=${UNITY:-/Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity}
+# The Unity Editor, from $UNITY, Tools/local.env, $UNITY_EDITORS or Unity Hub's Installs folder:
+# see Tools/unity_path.sh. It also reads CARDBOARDXR_BUNDLE_ID and TEAM from Tools/local.env.
+source $P/Tools/unity_path.sh || exit 1
 # Another app id (an iOS bundle id belongs to the Apple team that first signed it):
 #   CARDBOARDXR_BUNDLE_ID=com.example.cardboardxr zsh Tools/...
 BUNDLE=${CARDBOARDXR_BUNDLE_ID:-com.brenpoly.cardboardxr}
@@ -71,10 +72,15 @@ else
     TEAM_SETTING=()
 fi
 
+# Xcode runs build-phase scripts in a sandbox that only lets them touch declared paths. Unity's IL2CPP
+# script (target GameAssembly) writes and loads more than it declares, and with Xcode 27 and the
+# project on an external volume ("/Volumes/M2 1T") the sandbox denied it. Off for this build only.
+# Xcode 27 also verifies framework modules by default, and Unity's generated UnityFramework headers
+# fail that check (quoted includes, headers left out of the umbrella header): skip the check.
 echo "== Xcode build and sign"
 xcodebuild -project $XCODE_PROJECT -scheme Unity-iPhone -configuration Debug \
     -destination "id=$UDID" -derivedDataPath $DERIVED \
-    -allowProvisioningUpdates "${TEAM_SETTING[@]}" CODE_SIGN_STYLE=Automatic \
+    -allowProvisioningUpdates "${TEAM_SETTING[@]}" CODE_SIGN_STYLE=Automatic ENABLE_USER_SCRIPT_SANDBOXING=NO ENABLE_MODULE_VERIFIER=NO \
     build > $LOGS/xcode.log 2>&1
 XCODE_STATUS=$?
 tail -20 $LOGS/xcode.log

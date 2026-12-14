@@ -71,3 +71,6 @@ crashlytics-build.properties
 /[Aa]ssets/StreamingAssets/*.mp4.meta
 !/[Aa]ssets/StreamingAssets/Sample_*.mp4
 !/[Aa]ssets/StreamingAssets/Sample_*.mp4.meta
+
+# Machine-specific build settings (Unity location, bundle id)
+Tools/local.env

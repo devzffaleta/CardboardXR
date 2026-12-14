@@ -8,6 +8,7 @@
 # log after a test, or to try other options. The phone must be unlocked, because iOS refuses to
 # launch anything on a locked device.
 set -u
+[ -f ${0:A:h}/local.env ] && source ${0:A:h}/local.env
 BUNDLE=${CARDBOARDXR_BUNDLE_ID:-com.brenpoly.cardboardxr}
 PREFIX=CARDBOARDXR_
 LOGS=${TMPDIR:-/tmp}/cardboardxr

@@ -11,8 +11,9 @@
 # and install again, since the launch that follows would otherwise start the previous build.
 set -u
 P=${0:A:h:h}
-# Another Unity 6000.6 install: UNITY=/path/to/Unity.app/Contents/MacOS/Unity zsh Tools/...
-U=${UNITY:-/Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity}
+# The Unity Editor, from $UNITY, Tools/local.env, $UNITY_EDITORS or Unity Hub's Installs folder:
+# see Tools/unity_path.sh. It also reads CARDBOARDXR_BUNDLE_ID from Tools/local.env.
+source $P/Tools/unity_path.sh || exit 1
 # Another app id (an iOS bundle id belongs to the Apple team that first signed it):
 #   CARDBOARDXR_BUNDLE_ID=com.example.cardboardxr zsh Tools/...
 PKG=${CARDBOARDXR_BUNDLE_ID:-com.brenpoly.cardboardxr}
